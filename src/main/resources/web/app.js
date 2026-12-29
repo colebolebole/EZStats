@@ -998,9 +998,9 @@ function deviceHead(d, pill) {
   return head;
 }
 
-/** Thermostats, fridges, freezers and mini fridges can be opened full screen. */
+/** Thermostats, fridges, freezers, mini fridges and ovens can be opened full screen. */
 function expandable(d) {
-  return d.kind === "thermostat" || (d.kind === "unit" && FRIDGES.includes(d.type));
+  return d.kind === "thermostat" || (d.kind === "unit" && (FRIDGES.includes(d.type) || OVENS.includes(d.type)));
 }
 
 // --- the full-screen view of one device or station ------------------------------------------------

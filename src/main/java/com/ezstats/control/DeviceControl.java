@@ -38,11 +38,11 @@ public interface DeviceControl {
         return Result.failure(400, "That device has no mode to set.");
     }
 
-    // ---- Dehumidifiers, humidifiers, air purifiers, fridges and freezers ----
+    // ---- Dehumidifiers, humidifiers, air purifiers, fridges, freezers and ovens ----
 
     Result setPowered(UUID actor, String key, boolean powered);
 
-    /** A dehumidifier's or humidifier's % RH (to its nearest preset), or a fridge's or freezer's degrees F. */
+    /** A dehumidifier's or humidifier's % RH (to its nearest preset), or a fridge's, freezer's or oven's degrees F. */
     Result setSetpoint(UUID actor, String key, int setpoint);
 
     /** A refrigerator's fridge compartment, in degrees F (its freezer is {@link #setSetpoint}). */

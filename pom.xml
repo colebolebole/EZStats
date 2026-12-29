@@ -6,7 +6,7 @@
 
     <groupId>com.ezstats</groupId>
     <artifactId>ezstats</artifactId>
-    <version>0.8.2</version>
+    <version>0.8.3</version>
     <packaging>jar</packaging>
     <name>EZStats</name>
     <description>A web dashboard for EZvac thermostats, linked from in game with /ezstats link.</description>
@@ -15,9 +15,9 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <paper.version>1.21.1-R0.1-SNAPSHOT</paper.version>
-        <!-- Built against API 1.13 (EZvac BETA 1.0 Pilot 8). EZStats still runs
-             on EZvac API 1.8 (Pilot 3) and newer: the control code is only loaded where the API has it. -->
-        <ezvac.version>BETA-1.0-P8</ezvac.version>
+        <!-- Built against API 1.15, which only EZVac-NEXT has (a commit: it has no releases). EZStats still runs
+             on EZvac API 1.8 (Pilot 3) and newer: the newer code is only loaded where the API has it. -->
+        <ezvac.version>eb45e485d9</ezvac.version>
     </properties>
 
     <repositories>
@@ -40,7 +40,7 @@
         </dependency>
         <!-- EZvac carries the API's classes at runtime: never shade them in. -->
         <dependency>
-            <groupId>com.github.EZvac-Plugin.EZvac</groupId>
+            <groupId>com.github.colebolebole.EZVac-NEXT</groupId>
             <artifactId>ezvac-api</artifactId>
             <version>${ezvac.version}</version>
             <scope>provided</scope>

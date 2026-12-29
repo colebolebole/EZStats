@@ -49,6 +49,23 @@ public final class DeviceJson {
         }
     }
 
+    /** Whether the running EZvac has API 1.15 (EZVac-NEXT's ovens): set once at start by the plugin. */
+    private static volatile boolean api115;
+
+    public static void setApi115(boolean available) {
+        api115 = available;
+    }
+
+    /** Adds what 1.15 knows, like {@link #since113}. */
+    private static void since115(Runnable add) {
+        if (!api115) return;
+        try {
+            add.run();
+        } catch (LinkageError e) { // an EZvac that says 1.15 but has no ovens
+            api115 = false;
+        }
+    }
+
     /** The device as JSON. Read on the main thread: it asks EZvac for the system and the spot's reading. */
     public static JsonObject of(EzvacApi api, World world, HvacDevice device) {
         JsonObject out = new JsonObject();
@@ -143,6 +160,7 @@ public final class DeviceJson {
         if (view.insideF().isPresent()) number(out, "insideF", view.insideF().getAsDouble());
         view.cold().ifPresent(cold -> out.add("cold", cold(cold)));
         since113(() -> Api113.unit(out, view));
+        since115(() -> Api115.unit(out, view));
     }
 
     private static JsonObject cold(ColdStorage cold) {

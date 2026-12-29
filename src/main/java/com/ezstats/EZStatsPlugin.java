@@ -60,6 +60,8 @@ public final class EZStatsPlugin extends JavaPlugin {
         if (cars != null) control = new CarAwareControl(control, cars);
         // API 1.13 (Pilot 8) says whether a device's chunk is loaded and how long a thermostat has been in its mode.
         DeviceJson.setApi113(apiAtLeast(api.apiVersion(), 1, 13));
+        // API 1.15 (EZVac-NEXT) has ovens.
+        DeviceJson.setApi115(apiAtLeast(api.apiVersion(), 1, 15));
         links = new LinkManager(codeTtl(config), config.getLong("session.ttl-hours", 72));
         accounts = new AccountStore(new File(getDataFolder(), "accounts.yml"), getLogger());
         accounts.load();

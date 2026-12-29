@@ -6,7 +6,7 @@
 
 A web dashboard for [EZvac](https://github.com/EZvac-Plugin/EZvac). Players make a website account in
 game, claim the devices that are theirs, and sign in to see and control them: thermostats, heat pumps,
-furnaces, humidifiers and dehumidifiers, air purifiers, fridges and freezers, vents, and every sensor and
+furnaces, humidifiers and dehumidifiers, air purifiers, fridges and freezers, ovens, vents, and every sensor and
 monitor. Devices are grouped into **homes** (which can sit in **folders** and **organizations**), and each thermostat is a Nest-style dial. Thermostats also
 show the weather and seven-day forecast from their nearest weather station, and a Weather tab shows every
 weather station to all signed-in players.
@@ -22,10 +22,12 @@ switched off, the website is read-only and says why.
   Controlling devices from the website needs Pilot 7 or newer (API 1.12); on Pilot 3 to 6 the
   website works but is read-only. Pilot 8 or newer (API 1.13) adds how long a thermostat has been in
   its mode and which devices are running while nobody is near; without it those are simply left out.
+- [EZVac-NEXT](https://github.com/colebolebole/EZVac-NEXT) works too, in place of EZvac. Its ovens (API 1.15)
+  show up on the website, with their controls; see [Every device](#every-device).
 
 ## Install
 
-1. Put `EZStats-0.8.2.jar` in `plugins/` next to EZvac.
+1. Put `EZStats-0.8.3.jar` in `plugins/` next to EZvac.
 2. Start the server once, then edit `plugins/EZStats/config.yml`: set `web.public-url` to the
    address players open, and make sure the port (default `8765`) is reachable.
 3. `/ezstats reload`.
@@ -126,7 +128,7 @@ click again to show it. What is folded is remembered in your browser, not on the
 
 ## Full screen
 
-Thermostats, fridges, freezers and mini fridges (and, on the Weather tab, every forecasting weather
+Thermostats, fridges, freezers, mini fridges and ovens (and, on the Weather tab, every forecasting weather
 station) have an **open full screen** button next to their name. The view is a bigger version of the
 card: a thermostat has a large dial beside its stats, profile and the whole seven-day forecast, a
 fridge has larger readings, and a station shows its seven days and day-by-day details at once. Everything
@@ -171,6 +173,7 @@ before. (Readings of thermometers and sensors still need their chunk loaded.)
 | Dehumidifier, humidifier | Humidity, target, the dehumidifier's tank | Power, target (% RH) |
 | Air purifier | Air quality, filter, fan | Power, fan (Low, Medium, High, Auto) |
 | Fridge, freezer, mini fridge, refrigerator | Inside temperatures, targets, door, frost | Power, targets, defrost, auto-defrost |
+| Oven, convection oven ([EZVac-NEXT](https://github.com/colebolebole/EZVac-NEXT)) | Inside temperature, target, how far its food is, door, and whether it is preheating, baking or ready | Power, target (200 to 500 °F, in steps of 25 °F or 10 °C) |
 | Thermometer, hygrometer, sensors, air and wind monitors | What they read now | none |
 | Sensor hub, RPM monitor, settings panel | What they show, their system | none |
 | Vent | Air or water, its system | none |
@@ -320,7 +323,7 @@ checks ownership before it calls either.
 mvn package
 ```
 
-The jar is `target/EZStats-0.8.2.jar`. EZvac's API comes from JitPack and is `provided`: never
+The jar is `target/EZStats-0.8.3.jar`. EZvac's API (EZVac-NEXT's, the newest) comes from JitPack and is `provided`: never
 shade it in.
 
 ## License

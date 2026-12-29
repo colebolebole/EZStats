@@ -437,7 +437,7 @@ public final class WebServer {
      * {@link DeviceControl}. Only its owner may, whatever the control behind this can do. The action is one of
      * {@code target}, {@code enabled}, {@code profile} (a thermostat); {@code target}, {@code enabled}, {@code mode}, {@code fan} (a car's climate control); {@code powered}, {@code setpoint},
      * {@code fridge-setpoint}, {@code fan}, {@code defrost}, {@code auto-defrost} (a humidifier, purifier,
-     * fridge or freezer); {@code equipment-enabled} (a heat pump, AC, furnace or boiler). A device that can't do
+     * fridge, freezer or oven); {@code equipment-enabled} (a heat pump, AC, furnace or boiler). A device that can't do
      * what is asked answers with EZvac's own message.
      */
     private void deviceControl(HttpExchange exchange) throws IOException {

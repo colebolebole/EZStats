@@ -1,7 +1,7 @@
 "use strict";
 
 // Tiles for every EZvac device that isn't a thermostat: equipment, humidifiers and dehumidifiers, air
-// purifiers, fridges and freezers, vents, and the sensors and monitors. Controls only appear when the
+// purifiers, fridges and freezers, ovens, vents, and the sensors and monitors. Controls only appear when the
 // server lets the website change devices. Shares the helpers of app.js and dial.js.
 
 const TYPE_NAME = {
@@ -19,6 +19,8 @@ const TYPE_NAME = {
   deep_freezer: "Deep freezer",
   refrigerator: "Refrigerator",
   mini_fridge: "Mini fridge",
+  oven: "Oven",
+  convection_oven: "Convection oven",
   air: "Air vent",
   water: "Water vent",
   thermometer: "Thermometer",
@@ -52,6 +54,7 @@ function typeName(d) {
 }
 
 const FRIDGES = ["fridge", "deep_freezer", "refrigerator", "mini_fridge"];
+const OVENS = ["oven", "convection_oven"];
 
 // --- small parts ------------------------------------------------------------------------------------
 
@@ -165,7 +168,7 @@ function equipmentTile(d, body) {
   return el("span", "pill " + (d.enabled && d.running ? (d.mode === "heating" ? "heating" : "cooling") : ""), text);
 }
 
-/** A dehumidifier, humidifier, air purifier, fridge, freezer or mini fridge. */
+/** A dehumidifier, humidifier, air purifier, fridge, freezer, mini fridge or oven. */
 function unitTile(d, body) {
   const fridge = FRIDGES.includes(d.type);
   const facts = el("div", "stats");
@@ -195,6 +198,8 @@ function unitTile(d, body) {
     }
   } else if (fridge) {
     fridgeBody(d, body, facts);
+  } else if (OVENS.includes(d.type)) {
+    ovenBody(d, body, facts);
   }
 
   if (facts.childNodes.length) body.appendChild(facts);
@@ -214,6 +219,7 @@ function unitTile(d, body) {
   }
   if (buttons.childNodes.length) body.appendChild(buttons);
 
+  if (OVENS.includes(d.type)) return ovenPill(d);
   const state = d.powered ? UNIT_STATE[d.state] || cap(d.state || "") : "Off";
   const tone = d.powered && d.state === "running" ? "good" : d.state === "no_filter" || d.state === "filter_spent" ? "warn" : "";
   return el("span", "pill " + tone, state);
@@ -244,6 +250,49 @@ function fridgeBody(d, body, facts) {
   }
   if (Number.isFinite(cold.frost)) body.appendChild(meter("Frost", cold.frost, 0.7));
   if (cold.defrosting) fact(facts, "", "Defrosting");
+}
+
+// EZvac's own numbers for an oven: its range, its step in game, and how far below its target it is "preheating".
+const OVEN_MIN_F = 200;
+const OVEN_MAX_F = 500;
+const OVEN_PREHEATING_BELOW_F = 25;
+
+/** The next oven target: the next 25 °F, as in game, or the next 10 °C. */
+function ovenStep(f, direction) {
+  const size = units === "C" ? 10 : 25;
+  const shown = Math.round(show(f));
+  const next = (direction > 0 ? Math.floor(shown / size) + 1 : Math.ceil(shown / size) - 1) * size;
+  return Math.min(OVEN_MAX_F, Math.max(OVEN_MIN_F, units === "C" ? Math.round(next * 9 / 5 + 32) : next));
+}
+
+/** An oven's inside, its target and how far its food is. */
+function ovenBody(d, body, facts) {
+  const oven = d.oven || {};
+  body.appendChild(readout(Number.isFinite(d.insideF) ? fahrenheitText(d.insideF) : "–", "Inside"));
+  if (writable) {
+    body.appendChild(stepper(d, "setpoint", "Target", d.setpoint, fahrenheitText, ovenStep, (v) => act(d.key, "setpoint", v)));
+  } else {
+    fact(facts, "Target", fahrenheitText(d.setpoint));
+  }
+  // Half-baked food keeps its progress while the oven is too cool to bake.
+  if (oven.baking || oven.progress > 0) body.appendChild(meter(oven.baking ? "Baking" : "Baking paused", oven.progress || 0));
+  if (oven.doorOpen && !d.powered) { // switched on, the pill says it
+    const chips = el("div", "chips");
+    chips.appendChild(el("span", "chip", "Door open"));
+    body.appendChild(chips);
+  }
+}
+
+/**
+ * What an oven is doing, in the words of its sign in game. Its "running" only means the element is on, and a hot
+ * oven mostly bakes with it off, so the pill goes by the food and the temperature instead.
+ */
+function ovenPill(d) {
+  const oven = d.oven || {};
+  if (!d.powered) return el("span", "pill", "Off");
+  if (oven.doorOpen) return el("span", "pill warn", "Door open");
+  if (d.state === "running" && d.insideF < d.setpoint - OVEN_PREHEATING_BELOW_F) return el("span", "pill heating", "Preheating");
+  return oven.baking ? el("span", "pill heating", "Baking") : el("span", "pill good", "Ready");
 }
 
 /** A big number with a small caption: what a card is mostly about. */

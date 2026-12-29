@@ -193,20 +193,22 @@ Every device has these fields:
 two-stage, 3 variable), `system` (the label of its thermostat, or `""`).
 
 **`kind: "unit"`**, with `type` `dehumidifier`, `humidifier`, `air_purifier`, `fridge`, `deep_freezer`,
-`refrigerator` or `mini_fridge`
+`refrigerator`, `mini_fridge`, `oven` or `convection_oven` (the ovens need
+[EZVac-NEXT](https://github.com/colebolebole/EZVac-NEXT), API 1.15; **new in 0.8.3**)
 
 | Field | |
 | --- | --- |
 | `powered` | `false` when switched off. |
 | `state` | `off`, `idle`, `running`, `emptying`, `no_filter` or `filter_spent`. |
-| `humidity` | Optional. The humidity of the space it works on, percent (also sent for an air purifier; fridges and freezers have none). |
-| `setpoint` | A dehumidifier's or humidifier's target in % RH; an air purifier's `0`; a fridge's or freezer's target in °F (a refrigerator's is its freezer's). |
+| `humidity` | Optional. The humidity of the space it works on, percent (also sent for an air purifier; fridges, freezers and ovens have none). |
+| `setpoint` | A dehumidifier's or humidifier's target in % RH; an air purifier's `0`; a fridge's or freezer's target in °F (a refrigerator's is its freezer's); an oven's target in °F, 200 to 500. |
 | `tank` | A dehumidifier's tank, 0 to 1. Present on every unit, and `0` on the others. |
 | `filter` | Optional. An air purifier's filter, 1 fresh to 0 full. |
 | `air` | Optional. `{ "aqi": 42, "band": "good" }` for the air it works on. |
 | `fanMode`, `fanSpeed` | Optional, air purifiers: `low`, `medium`, `high`, `auto`; the speed it runs at is never `auto`. |
-| `insideF` | Optional. A fridge's or freezer's inside temperature (a refrigerator's freezer). |
+| `insideF` | Optional. A fridge's or freezer's inside temperature (a refrigerator's freezer), or an oven's. |
 | `cold` | Optional, refrigeration: `doorOpen`, `frost` (0 to 1, optional), `defrosting`, `autoDefrost`, `fridgeInsideF` and `fridgeSetpointF` (a refrigerator's fridge, optional), `chillerF` (a mini fridge's, optional), `barrels`. |
+| `oven` | Optional, ovens: `baking` (something in it is baking now), `progress` (how far the food in it has baked, 0 to 1; kept while it is too cool to bake) and `doorOpen`. An oven's `state` is `running` only while its element is on: a hot oven mostly bakes with it off, so go by `baking`. |
 
 **`kind: "vent"`**, with `type` `air` or `water`: `system`.
 
@@ -296,8 +298,8 @@ records them as "Last changed by", and EZvac's cancellable `DeviceControlEvent` 
 | `target` | thermostat, car | number, °F | Sets the target. EZvac keeps a thermostat in range (60 to 85, pool 75 to 104), and MTVehicles a car (60 to 85 by default). |
 | `enabled` | thermostat, car | `true` or `false` | Switches its whole system, or a car's climate control, on or off. Switching a car on while nobody is in it starts it for a while (a remote start). |
 | `profile` | thermostat | `"eco"`, `"normal"` or `"turbo"` | Sets its system's profile. |
-| `powered` | dehumidifier, humidifier, air purifier, fridge, freezer | `true` or `false` | Switches it on or off. |
-| `setpoint` | dehumidifier, humidifier, fridge, freezer, refrigerator's freezer | whole number | % RH (to its nearest preset), or °F. |
+| `powered` | dehumidifier, humidifier, air purifier, fridge, freezer, oven | `true` or `false` | Switches it on or off. |
+| `setpoint` | dehumidifier, humidifier, fridge, freezer, refrigerator's freezer, oven | whole number | % RH (to its nearest preset), or °F (an oven's is kept within 200 to 500). |
 | `fridge-setpoint` | refrigerator | whole number, °F | The fridge compartment's target. |
 | `fan` | air purifier, car | `"low"`, `"medium"`, `"high"` or `"auto"`; for a car `"auto"`, `"1"`, `"2"` or `"3"` | Sets the fan. |
 | `mode` | car | `"auto"`, `"cool"` or `"heat"` | Sets the car's climate mode. |
